@@ -10,7 +10,7 @@ The system has three intended capabilities:
 2. **Push information backward into the observations.** A learned partition, combined with the labels, constrains where each uncertain observation could have been. Those constraints can tighten the observations, and the tightened observations can be used to learn a better partition.
 3. **Map the space of competing theories.** The system does not stop at one preferred explanation. It searches for explanations that fit almost as well while differing as much as possible. It then reports which inferred facts hold across all of them and which depend on the chosen explanation.
 
-The central structural idea is the **compiled observation**. When a master tree partitions feature space, each uncertain observation is cut by the master splits it straddles. The result is a persistent, sparse subordinate tree, the *point-tree*. The point-tree's leaves are fragments of the original observation, and their masses are the latent variables the system solves for. Splitting compiles uncertainty into topology once. After that, most learning is redistribution of mass over a fixed topology rather than repeated re-splitting.
+The central structural idea is the **compiled observation**. When a master tree partitions feature space, each uncertain observation is cut by the master splits it straddles. The result is a persistent, sparse subordinate tree, the _point-tree_. The point-tree's leaves are fragments of the original observation, and their masses are the latent variables the system solves for. Splitting compiles uncertainty into topology once. After that, most learning is redistribution of mass over a fixed topology rather than repeated re-splitting.
 
 Probabilistic routing of uncertain instances through decision trees is established machinery. What this specification treats as the novel part, and what the experiments should test, is the combination of four things:
 
@@ -19,7 +19,7 @@ Probabilistic routing of uncertain instances through decision trees is establish
 - Hard support inference is kept strictly separate from soft distribution inference.
 - The set of near-optimal solutions is treated as a primary output.
 
-The most distinctive output is a *latent* Rashomon set: theories that agree closely on predictions but disagree on where the observations actually were.
+The most distinctive output is a _latent_ Rashomon set: theories that agree closely on predictions but disagree on where the observations actually were.
 
 ## 2. Scope of the First Prototype
 
@@ -51,15 +51,15 @@ A raw observation $i$ consists of:
 
 All of the usual observation cases become degrees of the same object:
 
-| Case | Representation |
-|---|---|
-| Exact measurement | Degenerate interval $[a, a]$ |
-| Noisy measurement | Interval $[a, b]$ |
-| Missing value | Full feature domain $[\min \mathcal{X}_j, \max \mathcal{X}_j]$ |
-| Censored value | One-sided interval clipped to the domain |
-| Fully supervised label | $\lvert Y_i \rvert = 1$ |
-| Partial label | $\lvert Y_i \rvert > 1$ |
-| Unlabeled observation | $Y_i = \{1, \dots, C\}$ |
+| Case                   | Representation                                                 |
+| ---------------------- | -------------------------------------------------------------- |
+| Exact measurement      | Degenerate interval $[a, a]$                                   |
+| Noisy measurement      | Interval $[a, b]$                                              |
+| Missing value          | Full feature domain $[\min \mathcal{X}_j, \max \mathcal{X}_j]$ |
+| Censored value         | One-sided interval clipped to the domain                       |
+| Fully supervised label | $\lvert Y_i \rvert = 1$                                        |
+| Partial label          | $\lvert Y_i \rvert > 1$                                        |
+| Unlabeled observation  | $Y_i = \{1, \dots, C\}$                                        |
 
 ### 3.2 Master tree
 
@@ -74,10 +74,10 @@ Each leaf of $T_i$ is a **fragment** $f = (i, \ell)$ with region $R_{i\ell} = S_
 Each point-tree node caches a fixed set of statistics:
 
 - **Geometric prior mass** $\pi_{in} = \mathrm{vol}(R_n \cap S_i) / \mathrm{vol}(S_i)$.
-    - Because both regions are boxes, this factorizes over dimensions. It is computed incrementally along tree edges. At each split on dimension $j$, the parent's mass is multiplied by the one-dimensional length ratio $\lvert [a_{ij}, b_{ij}] \cap [l_{nj}, u_{nj}] \rvert / \lvert [a_{ij}, b_{ij}] \cap [l_{pj}, u_{pj}] \rvert$, where $[l_{nj}, u_{nj}]$ and $[l_{pj}, u_{pj}]$ are the child's and parent's extents on dimension $j$.
-    - $d$-dimensional volumes are never formed. This avoids floating-point underflow at moderate dimension ($d = 30$ in E10).
-    - Degenerate dimensions are dropped from the computation.
-    - For zero-width boxes, $\pi$ is 1 on the unique containing leaf.
+  - Because both regions are boxes, this factorizes over dimensions. It is computed incrementally along tree edges. At each split on dimension $j$, the parent's mass is multiplied by the one-dimensional length ratio $\lvert [a_{ij}, b_{ij}] \cap [l_{nj}, u_{nj}] \rvert / \lvert [a_{ij}, b_{ij}] \cap [l_{pj}, u_{pj}] \rvert$, where $[l_{nj}, u_{nj}]$ and $[l_{pj}, u_{pj}]$ are the child's and parent's extents on dimension $j$.
+  - $d$-dimensional volumes are never formed. This avoids floating-point underflow at moderate dimension ($d = 30$ in E10).
+  - Degenerate dimensions are dropped from the computation.
+  - For zero-width boxes, $\pi$ is 1 on the unique containing leaf.
 - **Current fitted mass** $\hat{w}_{in}$, equal to the sum of its children's masses.
 - **Mass envelope** $[\underline{w}_{in}, \overline{w}_{in}]$, filled by the BOUNDS procedure.
 - **Class-conditioned mass** $\hat{w}_{in}\, q_i(c)$.
@@ -126,13 +126,14 @@ where:
 - $\theta_0$ is the SOLVE result;
 - $\epsilon = N\bar{\epsilon}$ is a per-observation tolerance $\bar{\epsilon}$ scaled by the number of observations.
 
-The same functional defines the preferred theory, the challenger theories, and the envelopes. A theory space filtered by a different loss than the one its anchor theory minimizes would be incoherent: perturbed theories could appear to fit *better* than $\theta_0$.
+The same functional defines the preferred theory, the challenger theories, and the envelopes. A theory space filtered by a different loss than the one its anchor theory minimizes would be incoherent: perturbed theories could appear to fit _better_ than $\theta_0$.
 
 ## 4. Design Principles
 
 These principles are binding. Every algorithmic choice below follows from them, and several experiments exist specifically to test whether they matter.
 
 **P1. Epistemic firewall.** Support and distribution are different kinds of knowledge.
+
 - Support contraction records what the evidence rules out.
 - Fitted weights record what the current theory prefers.
 - Weights never silently become support. A model assigning 99% of a point's mass to one cell has not measured that point.
@@ -148,6 +149,7 @@ Leave-one-out removes the direct cycle $i \to \ell \to i$. It does not by itself
 - **Collective feedback**, $i \to \ell \to i' \to \ell \to i$, in which a group of symmetric observations herd each other onto an arbitrary answer. Damping, restarts, and CHALLENGE mitigate it, and E3 and E6 test for it directly.
 
 **P4. Underdetermination is output, not failure.**
+
 - Multiple near-equivalent solutions are preserved and characterized.
 - The width of the feasible theory space is reported.
 - An algorithm that converges confidently on an arbitrary answer to an unidentifiable question has failed, even if its accuracy is high.
@@ -168,13 +170,14 @@ The algorithm is organized as a set of operations. Sections 5.1–5.8 assume a f
 
 1. For each observation, descend $T$ from the root. At each internal node with test $x_j < t$, branch according to how the interval relates to $t$:
 
-   | Relation | Route |
-      |---|---|
-   | $a_{ij} \ge t$ | Right only |
-   | $b_{ij} \le t$ and $a_{ij} < t$ | Left only |
-   | $a_{ij} < t < b_{ij}$ | Both children, clipping the interval on dimension $j$ for each branch |
+   | Relation                        | Route                                                                 |
+   | ------------------------------- | --------------------------------------------------------------------- |
+   | $a_{ij} \ge t$                  | Right only                                                            |
+   | $b_{ij} \le t$ and $a_{ij} < t$ | Left only                                                             |
+   | $a_{ij} < t < b_{ij}$           | Both children, clipping the interval on dimension $j$ for each branch |
 
    The inequalities are strict on purpose. A non-degenerate interval that merely touches $t$ at its upper end is routed left only, rather than spawning a zero-volume fragment $[t, t]$ on the right. A degenerate interval at exactly $t$ follows the test and goes right.
+
 2. Record every reached node in $T_i$, and cache geometric prior masses $\pi$ incrementally (§3.3).
 3. Build the inverse index: for every master leaf $\ell$, the list of fragments $(i, \ell)$ that occupy it.
 
@@ -192,7 +195,7 @@ The algorithm is organized as a set of operations. Sections 5.1–5.8 assume a f
 
 Two kinds of leaf statistics are maintained, matching the firewall.
 
-**Anchor evidence (hard).** An observation is an *anchor* of leaf $\ell$ if its entire current support lies inside $R_\ell$, i.e. it has exactly one surviving fragment. Anchors are located without inference. For each leaf and class, compute:
+**Anchor evidence (hard).** An observation is an _anchor_ of leaf $\ell$ if its entire current support lies inside $R_\ell$, i.e. it has exactly one surviving fragment. Anchors are located without inference. For each leaf and class, compute:
 
 - The anchor count $n_\ell$.
 - Class counts $n_{\ell c}$ over anchors with singleton label sets.
@@ -204,7 +207,7 @@ Each anchor also records its **derivation depth**:
 - Depth 0 if its raw support already lay inside one leaf.
 - Depth $k + 1$ if it became an anchor through a contraction whose provenance used anchors of depth at most $k$.
 
-**Subtree anchors (variant).** In higher dimensions or with wide intervals, few observations fit inside a single leaf, and the hard layer can go inert (§9). As a benchmarked variant (A10), an observation is a *subtree anchor* of internal node $n$ if $S_i \subseteq R_n$.
+**Subtree anchors (variant).** In higher dimensions or with wide intervals, few observations fit inside a single leaf, and the hard layer can go inert (§9). As a benchmarked variant (A10), an observation is a _subtree anchor_ of internal node $n$ if $S_i \subseteq R_n$.
 
 - Node-level class counts are formed the same way as leaf counts.
 - A node-level exclusion of class $c$ is lifted to a descendant leaf $\ell$ only if no anchor of class $c$, at any level, lies inside $R_\ell$.
@@ -220,13 +223,13 @@ For any update concerning observation $i$, the leave-one-out version $\varphi_\e
 
 ### 5.3 SUPPORT SOLVE (monotone contraction)
 
-**Goal:** eliminate parts of each observation's support that are incompatible with the evidence, while preserving box shape. In standard terms, this is a *statistical box-consistency* procedure over the master partition.
+**Goal:** eliminate parts of each observation's support that are incompatible with the evidence, while preserving box shape. In standard terms, this is a _statistical box-consistency_ procedure over the master partition.
 
 **Fragment admissibility.**
 
-- Leaf $\ell$ *excludes* class $c$ when both of the following hold:
-    - The anchor count is at least $m_{\min}$.
-    - An upper confidence bound on $P(c \mid \ell)$ falls below a tolerance $\tau_{\mathrm{excl}}$. The bound is an exact Clopper–Pearson binomial bound computed from anchor counts.
+- Leaf $\ell$ _excludes_ class $c$ when both of the following hold:
+  - The anchor count is at least $m_{\min}$.
+  - An upper confidence bound on $P(c \mid \ell)$ falls below a tolerance $\tau_{\mathrm{excl}}$. The bound is an exact Clopper–Pearson binomial bound computed from anchor counts.
 - Because this test is applied across all $L$ leaves and $C$ classes, it uses a family-wise corrected level $\alpha'_{\mathrm{excl}} = \alpha_{\mathrm{excl}} / (L \cdot C)$. An uncorrected level makes false exclusions in deep trees close to certain.
 - A fragment $(i, \ell)$ is **inadmissible** if leaf $\ell$ excludes every class in $Y_i$.
 
@@ -275,7 +278,7 @@ This makes each sweep's result independent of observation order, which §7 requi
 
 **Per-observation objective (free-energy form).** For fixed leaf statistics, observation $i$ minimizes
 
-$$J_i(\mathbf{w}_i) = \sum_\ell w_{i\ell}\,\big(-\log g_{i\ell}\big) + \beta\,\mathrm{KL}(\mathbf{w}_i \,\|\, \boldsymbol{\pi}_i),
+$$ J_i(\mathbf{w}_i) = \sum_\ell w_{i\ell},\big(-\log g_{i\ell}\big) + \beta,\mathrm{KL}(\mathbf{w}_i ,|, \boldsymbol{\pi}_i),
 \qquad g_{i\ell} = \sum_{c \in Y_i} \rho_i(c)\, \varphi_\ell^{-i}(c)$$
 
 over the simplex on surviving fragments. The closed-form minimizer is
@@ -984,3 +987,4 @@ Uncertain decision trees as such are not novel. Claims should be limited to:
 - using it for backward, anchor-based support contraction jointly with partial-label disambiguation;
 - the firewall between hard and soft inference;
 - the latent Rashomon set, in which theories agree on predictions but disagree on reconstructions.
+$$

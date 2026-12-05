@@ -20,7 +20,10 @@ export function checkInvariants({ table: T, obs, theories }) {
     for (let i = 0; i < T.N; i++) {
       let s = 0;
       for (let f = T.start[i]; f < T.start[i + 1]; f++) s += th.w[f];
-      if (Math.abs(s - 1) > 1e-6) { v.push(`mass not conserved for obs ${i}`); break; }
+      if (Math.abs(s - 1) > 1e-6) {
+        v.push(`mass not conserved for obs ${i}`);
+        break;
+      }
     }
   }
   return v;

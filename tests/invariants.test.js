@@ -12,20 +12,43 @@ import { resolvePreset } from '../src/presets.js';
 function randomSpec(rng, d, depth) {
   if (depth === 0 || rng() < 0.2) return null;
   const t = [0.25, 0.5, 0.75, Math.round(rng() * 20) / 20][Math.floor(rng() * 4)] || 0.5;
-  return split(Math.floor(rng() * d), Math.min(0.95, Math.max(0.05, t)), randomSpec(rng, d, depth - 1), randomSpec(rng, d, depth - 1));
+  return split(
+    Math.floor(rng() * d),
+    Math.min(0.95, Math.max(0.05, t)),
+    randomSpec(rng, d, depth - 1),
+    randomSpec(rng, d, depth - 1)
+  );
 }
 
 function randomObs(rng, d, n) {
   const obs = [];
   for (let i = 0; i < n; i++) {
-    const lo = [], hi = [];
+    const lo = [],
+      hi = [];
     for (let j = 0; j < d; j++) {
       const r = rng();
-      if (r < 0.2) { const v = [0.25, 0.5, 0.75][Math.floor(rng() * 3)]; lo.push(v); hi.push(v); }
-      else if (r < 0.35) { const v = [0.25, 0.5, 0.75][Math.floor(rng() * 3)]; lo.push(v); hi.push(Math.min(1, v + rng() * 0.4)); }
-      else { const a = rng(), w = rng() * 0.5; lo.push(a); hi.push(Math.min(1, a + w)); }
+      if (r < 0.2) {
+        const v = [0.25, 0.5, 0.75][Math.floor(rng() * 3)];
+        lo.push(v);
+        hi.push(v);
+      } else if (r < 0.35) {
+        const v = [0.25, 0.5, 0.75][Math.floor(rng() * 3)];
+        lo.push(v);
+        hi.push(Math.min(1, v + rng() * 0.4));
+      } else {
+        const a = rng(),
+          w = rng() * 0.5;
+        lo.push(a);
+        hi.push(Math.min(1, a + w));
+      }
     }
-    obs.push({ lo: lo.slice(), hi: hi.slice(), lo0: lo, hi0: hi, Y: 1 << Math.floor(rng() * 2) | (rng() < 0.1 ? 3 : 0) });
+    obs.push({
+      lo: lo.slice(),
+      hi: hi.slice(),
+      lo0: lo,
+      hi0: hi,
+      Y: (1 << Math.floor(rng() * 2)) | (rng() < 0.1 ? 3 : 0),
+    });
   }
   return obs;
 }
@@ -39,7 +62,8 @@ test('randomized §7 invariants (200 problems)', () => {
     const T = compileAll(tree, obs);
     try {
       for (let i = 0; i < T.N; i++) {
-        let s = 0, vol = 0;
+        let s = 0,
+          vol = 0;
         const o = obs[i];
         for (let f = T.start[i]; f < T.start[i + 1]; f++) {
           s += T.pi[f];

@@ -17,13 +17,17 @@ export function createScene(el) {
   dl.position.set(5, 10, 7);
   scene.add(dl);
   const resize = () => {
-    const w = el.clientWidth || 1, h = el.clientHeight || 1;
+    const w = el.clientWidth || 1,
+      h = el.clientHeight || 1;
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
   new ResizeObserver(resize).observe(el);
   resize();
-  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
   return { scene, camera, renderer, controls, raycaster: new THREE.Raycaster() };
 }

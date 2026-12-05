@@ -1,6 +1,6 @@
 # Coupled Uncertain Theory Trees
 
-*An interactive demonstrator for learning from observations you are not sure about, and for being honest about what the data can and cannot tell you.*
+_An interactive demonstrator for learning from observations you are not sure about, and for being honest about what the data can and cannot tell you._
 
 ---
 
@@ -12,11 +12,11 @@ This project tries something different. It treats uncertainty as part of the dat
 
 ## The core idea
 
-**Each observation is a region, not a point.** If a value is known to lie between 0.3 and 0.5, the observation is that whole interval. With two features, it is a rectangle, or *box*. An exact measurement is a box of zero width. A missing value is a box that covers the whole range. One representation covers all of these cases.
+**Each observation is a region, not a point.** If a value is known to lie between 0.3 and 0.5, the observation is that whole interval. With two features, it is a rectangle, or _box_. An exact measurement is a box of zero width. A missing value is a box that covers the whole range. One representation covers all of these cases.
 
 **Each label is a set of possibilities.** "Class A" is a set with one member. "A or B" is a set with two. "Unknown" is the set of all classes.
 
-**A decision tree cuts space into regions.** It asks simple questions such as "is x below 0.5?". When a tree cuts through an uncertain box, the box is split into **fragments**, one per region it overlaps. The method then asks: *given the labels and everything else we have seen, how likely is it that this observation was really in each fragment?*
+**A decision tree cuts space into regions.** It asks simple questions such as "is x below 0.5?". When a tree cuts through an uncertain box, the box is split into **fragments**, one per region it overlaps. The method then asks: _given the labels and everything else we have seen, how likely is it that this observation was really in each fragment?_
 
 That question has a useful consequence. Learning runs in both directions:
 
@@ -42,7 +42,7 @@ After finding its preferred explanation, it searches for alternatives that fit t
 - facts that **depend** on which explanation you pick;
 - facts the data simply **does not speak to**.
 
-The most striking case is when several explanations make the **same predictions** but disagree about **where the observations actually were**. Prediction accuracy alone cannot tell these explanations apart. We call this a *latent Rashomon set*, after the film in which witnesses give equally plausible but conflicting accounts of the same event.
+The most striking case is when several explanations make the **same predictions** but disagree about **where the observations actually were**. Prediction accuracy alone cannot tell these explanations apart. We call this a _latent Rashomon set_, after the film in which witnesses give equally plausible but conflicting accounts of the same event.
 
 The project's guiding principle is: **not knowing is a valid answer.** A method that confidently picks an arbitrary answer to a question the data cannot settle has failed, however accurate it looks.
 
@@ -66,7 +66,7 @@ The demonstrator is an interactive 3D view in a web browser. Its layout is meant
 
 ### The screen
 
-- **Left panel: choose and run.** Pick a scenario, adjust how noisy the data is, and choose a caution level: *strict*, *balanced*, or *exploratory*. Then step through the pipeline one stage at a time, or press **Run all**:
+- **Left panel: choose and run.** Pick a scenario, adjust how noisy the data is, and choose a caution level: _strict_, _balanced_, or _exploratory_. Then step through the pipeline one stage at a time, or press **Run all**:
   1. **Compile.** Cut each box into fragments.
   2. **Rebuild tree.** In scenarios where the tree is learned, relearn it from the tightened boxes.
   3. **Support.** Shrink boxes using hard evidence. You can replay this sweep by sweep and watch the faces move inward.
@@ -79,23 +79,23 @@ The demonstrator is an interactive 3D view in a web browser. Its layout is meant
 ### Things to try
 
 - **Reveal truth.** Show where the points really were. This is for checking only, and the algorithm never sees it.
-- **Width sweep.** Run the whole pipeline at increasing noise levels. You can watch the problem move from *solvable*, to *ambiguous*, to *genuinely unknowable*, and check that the method's confidence falls with it.
+- **Width sweep.** Run the whole pipeline at increasing noise levels. You can watch the problem move from _solvable_, to _ambiguous_, to _genuinely unknowable_, and check that the method's confidence falls with it.
 - **Safeguards.** Switch off a protection on purpose and watch the model become confidently wrong. A warning banner shows while a safeguard is off.
 - **Export run.** Save everything for later.
 
 ### Scenarios
 
-| Scenario | What it shows |
-|---|---|
-| Exact data | With perfect data, the method reduces to an ordinary decision tree. |
-| Uncertain XOR | Noisy points are pulled back toward the right quadrant. |
-| Redundant features | Two features explain the labels equally well, so two theories emerge. |
-| Unidentifiable modes | The method refuses to guess when nothing in the data can decide. |
-| Self-reinforcement | What goes wrong when safeguards are removed. |
-| Circle | Curved boundaries and how quickly the number of fragments grows. |
-| 3D parity | The same ideas in three dimensions. |
-| Mixed types | Exact, noisy, censored, and missing values handled together. |
-| Learned XOR | The tree is learned from the data instead of drawn by hand. |
+| Scenario             | What it shows                                                         |
+| -------------------- | --------------------------------------------------------------------- |
+| Exact data           | With perfect data, the method reduces to an ordinary decision tree.   |
+| Uncertain XOR        | Noisy points are pulled back toward the right quadrant.               |
+| Redundant features   | Two features explain the labels equally well, so two theories emerge. |
+| Unidentifiable modes | The method refuses to guess when nothing in the data can decide.      |
+| Self-reinforcement   | What goes wrong when safeguards are removed.                          |
+| Circle               | Curved boundaries and how quickly the number of fragments grows.      |
+| 3D parity            | The same ideas in three dimensions.                                   |
+| Mixed types          | Exact, noisy, censored, and missing values handled together.          |
+| Learned XOR          | The tree is learned from the data instead of drawn by hand.           |
 
 ## Why it is interesting
 

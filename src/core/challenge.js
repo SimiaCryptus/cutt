@@ -6,7 +6,10 @@ export function predGridLeaves(tree, d) {
   const res = d === 2 ? 24 : 8;
   const out = [];
   const rec = (j, x) => {
-    if (j === d) { out.push(leafOfPoint(tree, x)); return; }
+    if (j === d) {
+      out.push(leafOfPoint(tree, x));
+      return;
+    }
     for (let k = 0; k < res; k++) rec(j + 1, [...x, (k + 0.5) / res]);
   };
   rec(0, []);
@@ -31,12 +34,22 @@ function predDisagree(a, b) {
 
 export function challenge(T, prob, prm, opts, solveRes, rng, ctx) {
   const { theta0, candidates } = solveRes;
-  const F0 = theta0.F, L0 = theta0.L, budget = F0 + T.N * prm.epsBar;
-  const C = prob.C, leaves = ctx.gridLeaves;
-  const predOf = th => (th.pred ||= predictArgmax(th.phi, C, leaves));
+  const F0 = theta0.F,
+    L0 = theta0.L,
+    budget = F0 + T.N * prm.epsBar;
+  const C = prob.C,
+    leaves = ctx.gridLeaves;
+  const predOf = (th) => (th.pred ||= predictArgmax(th.phi, C, leaves));
   const minD = (w, ens) => {
-    let best = Infinity, near = null;
-    for (const th of ens) { const dd = meanTV(T, w, th.w); if (dd < best) { best = dd; near = th; } }
+    let best = Infinity,
+      near = null;
+    for (const th of ens) {
+      const dd = meanTV(T, w, th.w);
+      if (dd < best) {
+        best = dd;
+        near = th;
+      }
+    }
     return { D: best, near };
   };
   const ens = [theta0];
@@ -45,12 +58,16 @@ export function challenge(T, prob, prm, opts, solveRes, rng, ctx) {
     if (c === theta0 || c.F > budget) continue;
     if (minD(c.w, ens).D >= prm.deltaD) ens.push(c);
   }
-  const lo = Float64Array.from(theta0.w), hi = Float64Array.from(theta0.w);
+  const lo = Float64Array.from(theta0.w),
+    hi = Float64Array.from(theta0.w);
   const widen = (w, apply) => {
     let mx = 0;
     for (let f = 0; f < T.n; f++) {
       mx = Math.max(mx, w[f] - hi[f], lo[f] - w[f]);
-      if (apply) { if (w[f] > hi[f]) hi[f] = w[f]; if (w[f] < lo[f]) lo[f] = w[f]; }
+      if (apply) {
+        if (w[f] > hi[f]) hi[f] = w[f];
+        if (w[f] < lo[f]) lo[f] = w[f];
+      }
     }
     return mx;
   };
@@ -65,13 +82,29 @@ export function challenge(T, prob, prm, opts, solveRes, rng, ctx) {
         const th = solveRun(T, prob, prm, { ...opts, init, repel: { lambda, ens } });
         const { D, near } = minD(th.w, ens);
         const pd = predDisagree(predOf(th), predOf(near));
-        const rec = { round: ens.length, lambda, start: s, D, pd, dF: th.F - F0, dL: th.L - L0, accepted: false, feasible: th.F <= budget };
+        const rec = {
+          round: ens.length,
+          lambda,
+          start: s,
+          D,
+          pd,
+          dF: th.F - F0,
+          dL: th.L - L0,
+          accepted: false,
+          feasible: th.F <= budget,
+        };
         curve.push(rec);
         if (th.F <= budget && (!best || D > best.D)) best = { th, D, rec, pd };
       }
     }
-    if (!best || best.D < prm.deltaD) { stopReason = 'D below deltaD'; break; }
-    if (widen(best.th.w, false) < prm.deltaEnv) { stopReason = 'no envelope widened'; break; }
+    if (!best || best.D < prm.deltaD) {
+      stopReason = 'D below deltaD';
+      break;
+    }
+    if (widen(best.th.w, false) < prm.deltaEnv) {
+      stopReason = 'no envelope widened';
+      break;
+    }
     best.rec.accepted = true;
     best.th.source = `challenge λ=${best.rec.lambda}`;
     best.th.pd = best.pd;

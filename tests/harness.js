@@ -10,7 +10,13 @@ export function test(name, fn) {
 }
 
 export const assert = {
-  ok(v, m) { if (!v) throw new Error(m || 'assert.ok failed'); },
-  equal(a, b, m) { if (a !== b) throw new Error(`${m || 'equal'}: ${a} !== ${b}`); },
-  close(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${m || 'close'}: ${a} vs ${b}`); },
+  ok(v, m) {
+    if (!v) throw new Error(m || 'assert.ok failed');
+  },
+  equal(a, b, m) {
+    if (a !== b) throw new Error(`${m || 'equal'}: ${a} !== ${b}`);
+  },
+  close(a, b, tol, m) {
+    if (!(Math.abs(a - b) <= tol)) throw new Error(`${m || 'close'}: ${a} vs ${b}`);
+  },
 };

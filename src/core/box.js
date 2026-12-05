@@ -1,7 +1,9 @@
 // Axis-aligned box utilities. Volumes are only ever handled in log space.
 export const EPS = 1e-12;
 
-export function isDegenerate(lo, hi, j) { return hi[j] - lo[j] <= EPS; }
+export function isDegenerate(lo, hi, j) {
+  return hi[j] - lo[j] <= EPS;
+}
 
 export function logVolume(lo, hi) {
   let s = 0;
@@ -15,6 +17,7 @@ export function containsPoint(lo, hi, x, tol = 1e-9) {
 }
 
 export function isSubBox(lo, hi, lo2, hi2, tol = 1e-12) {
-  for (let j = 0; j < lo.length; j++) if (lo[j] < lo2[j] - tol || hi[j] > hi2[j] + tol) return false;
+  for (let j = 0; j < lo.length; j++)
+    if (lo[j] < lo2[j] - tol || hi[j] > hi2[j] + tol) return false;
   return true;
 }

@@ -1,21 +1,32 @@
 // §5.7 epistemic classification with the evidence test.
-export const STATUS = ['Observed', 'Excluded', 'Forced', 'Robust', 'Theory-dependent', 'Underdetermined'];
+export const STATUS = [
+  'Observed',
+  'Excluded',
+  'Forced',
+  'Robust',
+  'Theory-dependent',
+  'Underdetermined',
+];
 export const ST = { OBSERVED: 0, EXCLUDED: 1, FORCED: 2, ROBUST: 3, THEORY: 4, UNDER: 5 };
 
 export function classify(T, rawSingle, ens, bnd, prm, which = 'local') {
   const lo = which === 'ensemble' ? bnd.eLo : bnd.lLo;
   const hi = which === 'ensemble' ? bnd.eHi : bnd.lHi;
-  const frag = new Uint8Array(T.n), obs = new Uint8Array(T.N), evidenceFail = new Uint8Array(T.N);
+  const frag = new Uint8Array(T.n),
+    obs = new Uint8Array(T.N),
+    evidenceFail = new Uint8Array(T.N);
   const w0 = ens[0].w;
   for (let i = 0; i < T.N; i++) {
-    const s = T.start[i], e = T.start[i + 1];
+    const s = T.start[i],
+      e = T.start[i + 1];
     const ev = bnd.evidence[i] > prm.kappaU;
     evidenceFail[i] = ev ? 0 : 1;
     const tally = new Float64Array(6);
     for (let f = s; f < e; f++) {
       let st;
       if (rawSingle[i]) st = ST.OBSERVED;
-      else if (e - s === 1) st = ST.FORCED; // pinned by hard support (contracted to one leaf)
+      else if (e - s === 1)
+        st = ST.FORCED; // pinned by hard support (contracted to one leaf)
       else if (!ev) st = ST.UNDER;
       else if (lo[f] >= 1 - prm.kappaF) st = ST.FORCED;
       else if (hi[f] - lo[f] <= prm.kappaR) st = ST.ROBUST;

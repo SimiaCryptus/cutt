@@ -2,7 +2,7 @@
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
+    a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
@@ -21,10 +21,14 @@ export function gammaSample(rng, k) {
     const u = rng() || 1e-300;
     return gammaSample(rng, k + 1) * Math.pow(u, 1 / k);
   }
-  const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
+  const d = k - 1 / 3,
+    c = 1 / Math.sqrt(9 * d);
   for (;;) {
     let x, v;
-    do { x = normal(rng); v = 1 + c * x; } while (v <= 0);
+    do {
+      x = normal(rng);
+      v = 1 + c * x;
+    } while (v <= 0);
     v = v * v * v;
     const u = rng();
     if (u < 1 - 0.0331 * x ** 4) return d * v;
@@ -33,10 +37,10 @@ export function gammaSample(rng, k) {
 }
 
 export function dirichlet(rng, alphas) {
-  const g = alphas.map(a => gammaSample(rng, a));
+  const g = alphas.map((a) => gammaSample(rng, a));
   const s = g.reduce((a, b) => a + b, 0);
   if (!(s > 0)) return alphas.map(() => 1 / alphas.length);
-  return g.map(v => v / s);
+  return g.map((v) => v / s);
 }
 
 export function hashStr(s) {
